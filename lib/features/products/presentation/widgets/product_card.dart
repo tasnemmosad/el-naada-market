@@ -1,11 +1,13 @@
+
+import 'package:el_nada_market/features/products/domian/entities/product.dart';
 import 'package:flutter/material.dart';
 import 'package:el_nada_market/core/theme/app_colors.dart';
 
-import '../../data/models/product_model.dart';
+
 import 'quantity_selector.dart';
 
 class ProductCard extends StatelessWidget {
-  final ProductModel product;
+final Product product;
   final double quantity;
   final VoidCallback onIncrease;
   final VoidCallback onDecrease;

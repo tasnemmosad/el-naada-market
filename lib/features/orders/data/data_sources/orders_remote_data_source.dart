@@ -60,4 +60,33 @@ class OrdersRemoteDataSource {
 
     return Map<String, dynamic>.from(data['order']);
   }
+
+Future<Map<String, dynamic>> updateOrderItems({
+  required int orderId,
+  required List<Map<String, dynamic>> items,
+}) async {
+  final response = await dio.patch(
+    '/orders/$orderId/items',
+    data: {
+      'items': items,
+    },
+  );
+
+  if (response.data is! Map) {
+    throw const FormatException(
+      'Invalid update order response',
+    );
+  }
+
+  final data = Map<String, dynamic>.from(response.data);
+
+  if (data['success'] != true || data['order'] is! Map) {
+    throw Exception(
+      data['message'] ?? 'فشل تعديل الطلب',
+    );
+  }
+
+  return Map<String, dynamic>.from(data['order']);
+}
+
 }

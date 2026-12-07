@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:el_nada_market/features/products/domian/entities/product.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:el_nada_market/features/products/data/models/product_model.dart';
@@ -10,7 +12,8 @@ class CartCubit extends Cubit<CartState> {
 
   CartCubit(this.remoteDataSource) : super(CartInitial());
 
-  final Map<int, ProductModel> _products = {};
+  // final Map<int, ProductModel> _products = {};
+  final Map<int, Product> _products = {};
   final Map<int, double> _quantities = {};
 
   static const double quantityStep = 0.25;
@@ -38,19 +41,29 @@ class CartCubit extends Cubit<CartState> {
     _emitUpdated();
   }
 
-  Future<void> increase(ProductModel product) async {
+  Future<void> increase(Product product) async {
     final currentQuantity = _quantities[product.id] ?? 0.0;
     final newQuantity = currentQuantity + quantityStep;
 
-    await remoteDataSource.updateQuantity(
-      productId: product.id,
-      quantity: newQuantity,
-    );
+    try {
+      await remoteDataSource.updateQuantity(
+        productId: product.id,
+        quantity: newQuantity,
+      );
 
-    _products[product.id] = product;
-    _quantities[product.id] = newQuantity;
+      _products[product.id] = product;
+      _quantities[product.id] = newQuantity;
 
-    _emitUpdated();
+      _emitUpdated();
+    } catch (e) {
+      print('CART UPDATE ERROR: $e');
+
+      if (e is DioException) {
+        print('STATUS CODE: ${e.response?.statusCode}');
+        print('RESPONSE DATA: ${e.response?.data}');
+        print('REQUEST URL: ${e.requestOptions.uri}');
+      }
+    }
   }
 
   Future<void> decrease(int productId) async {

@@ -12,7 +12,6 @@ import 'package:el_nada_market/features/cart/presentation/cart_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   final Future<void> Function() onLogout;
-
   final VoidCallback? onFruits;
   final VoidCallback? onVegetables;
   final VoidCallback? onCart;
@@ -112,6 +111,7 @@ class HomeScreen extends StatelessWidget {
                               'صفحة الفواكه سيتم ربطها قريبًا',
                             ),
                       ),
+
                       const SizedBox(height: 16),
 
                       // قسم الخضروات
@@ -130,23 +130,16 @@ class HomeScreen extends StatelessWidget {
                       const SizedBox(height: 20),
 
                       BlocBuilder<CartCubit, CartState>(
-                        buildWhen: (previous, current) {
-                          if (previous is CartUpdated &&
-                              current is CartUpdated) {
-                            return previous.quantities.length !=
-                                current.quantities.length;
-                          }
-                          return true;
-                        },
                         builder: (context, state) {
                           final itemCount = state is CartUpdated
-                              ? state.quantities.values
-                                    .where((quantity) => quantity > 0)
-                                    .length
-                              : 0;
+                              ? state.quantities.values.fold<double>(
+                                  0.0,
+                                  (sum, quantity) => sum + quantity,
+                                )
+                              : 0.0;
 
                           return _buildOutlinedButton(
-                            title: 'سلتي ($itemCount)',
+                            title: 'سلتي (${itemCount.toStringAsFixed(0)})',
                             icon: Icons.shopping_cart_outlined,
                             onPressed: () => _openCart(context),
                           );
@@ -155,6 +148,7 @@ class HomeScreen extends StatelessWidget {
 
                       const SizedBox(height: 14),
 
+                      // الطلبات
                       _buildOutlinedButton(
                         title: 'طلباتي',
                         icon: Icons.receipt_long_outlined,
@@ -163,7 +157,7 @@ class HomeScreen extends StatelessWidget {
 
                       const SizedBox(height: 14),
 
-                      // الزر الثالث: بياناتي
+                      // بياناتي
                       _buildOutlinedButton(
                         title: 'بياناتي',
                         icon: Icons.person_outline,
@@ -177,6 +171,7 @@ class HomeScreen extends StatelessWidget {
 
                       const SizedBox(height: 28),
 
+                      // بيانات المحل
                       _buildContactButton(context),
 
                       const SizedBox(height: 20),
@@ -191,6 +186,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // الشريط العلوي
   Widget _buildTopBar(BuildContext context) {
     return Container(
       height: 64,
@@ -257,6 +253,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // الترحيب
   Widget _buildWelcomeSection(BuildContext context) {
     return Column(
       children: [
@@ -288,6 +285,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // كروت الأقسام
   Widget _buildCategoryCard({
     required BuildContext context,
     required String title,
@@ -322,6 +320,7 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
 
+              // تدرج غامق لظهور الاسم بوضوح
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -358,6 +357,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+ 
   Widget _buildOutlinedButton({
     required String title,
     required IconData icon,
@@ -400,6 +400,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // بيانات المحل
   Widget _buildContactButton(BuildContext context) {
     return TextButton(
       onPressed:

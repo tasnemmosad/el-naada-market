@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-
 import 'package:el_nada_market/core/di/set_up_locator.dart';
 import 'package:el_nada_market/core/theme/app_colors.dart';
 

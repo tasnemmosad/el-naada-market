@@ -1,17 +1,17 @@
-import 'package:el_nada_market/core/di/set_up_locator.dart';
-import 'package:el_nada_market/features/orders/presentation/manager/orders_cubit.dart';
-import 'package:el_nada_market/features/products/presentation/manager/products_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:el_nada_market/core/di/set_up_locator.dart';
 import 'package:el_nada_market/core/theme/app_colors.dart';
+import 'package:el_nada_market/features/orders/presentation/manager/orders_cubit.dart';
+import 'package:el_nada_market/features/products/domian/entities/product.dart';
+import 'package:el_nada_market/features/products/presentation/manager/products_cubit.dart';
+import 'package:el_nada_market/features/products/presentation/manager/products_state.dart';
 import 'package:el_nada_market/features/cart/manager/cart_cubit.dart';
 import 'package:el_nada_market/features/cart/manager/cart_state.dart';
 import 'package:el_nada_market/features/cart/presentation/cart_screen.dart';
-
 import '../widgets/product_card.dart';
 
-class ProductCategoryScreen extends StatelessWidget {
+class ProductCategoryScreen extends StatefulWidget {
   final String title;
   final String category;
   final VoidCallback? onHome;
@@ -23,9 +23,26 @@ class ProductCategoryScreen extends StatelessWidget {
     this.onHome,
   });
 
-  String _formatNumber(double value) {
-    return value.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
+  @override
+  State<ProductCategoryScreen> createState() => _ProductCategoryScreenState();
+}
+
+class _ProductCategoryScreenState extends State<ProductCategoryScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+  
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      context.read<ProductsCubit>().refreshProducts();
+    });
   }
+
+  
+  // BUILD
+
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +56,12 @@ class ProductCategoryScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-             
+                // HOME BUTTON
                 Align(
                   alignment: Alignment.centerRight,
                   child: OutlinedButton.icon(
-                    onPressed: onHome ?? () => Navigator.maybePop(context),
+                    onPressed:
+                        widget.onHome ?? () => Navigator.maybePop(context),
                     icon: const Icon(Icons.arrow_forward, size: 18),
                     label: const Text('الرئيسية'),
                     style: OutlinedButton.styleFrom(
@@ -62,9 +80,9 @@ class ProductCategoryScreen extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-             
+                // CATEGORY TITLE
                 Text(
-                  title,
+                  widget.title,
                   textAlign: TextAlign.right,
                   style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -74,107 +92,105 @@ class ProductCategoryScreen extends StatelessWidget {
 
                 const SizedBox(height: 14),
 
-                // قائمة المنتجات
+                // PRODUCTS LIST
                 Expanded(
                   child: BlocBuilder<ProductsCubit, ProductsState>(
                     builder: (context, productsState) {
-                      // حالة تحميل المنتجات
+                      // LOADING
+
                       if (productsState is ProductsLoading ||
                           productsState is ProductsInitial) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primaryGreen,
+                          ),
+                        );
                       }
 
-                      // حالة حدوث خطأ
+                      // ERROR
+
                       if (productsState is ProductsError) {
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                'حصل خطأ أثناء تحميل المنتجات',
-                                style: TextStyle(color: AppColors.textPrimary),
-                              ),
+                        return _buildError(context, productsState.message);
+                      }
 
-                              const SizedBox(height: 8),
+                      // GET PRODUCTS
 
-                              TextButton(
-                                onPressed: () {
-                                  context.read<ProductsCubit>().getProducts();
-                                },
-                                child: const Text('إعادة المحاولة'),
+                      final List<Product> allProducts =
+                          productsState is ProductsLoaded
+                          ? productsState.products
+                          : productsState is ProductsActionSuccess
+                          ? productsState.products
+                          : [];
+
+                      // FILTER BY CATEGORY
+
+                      final products = allProducts
+                          .where(
+                            (product) =>
+                                product.category.trim().toLowerCase() ==
+                                widget.category.trim().toLowerCase(),
+                          )
+                          .toList();
+
+                      // EMPTY PRODUCTS
+
+                      if (products.isEmpty) {
+                        return RefreshIndicator(
+                          color: AppColors.primaryGreen,
+                          onRefresh: () {
+                            return context
+                                .read<ProductsCubit>()
+                                .refreshProducts();
+                          },
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: const [
+                              SizedBox(height: 180),
+                              Center(
+                                child: Text(
+                                  'لا توجد منتجات في هذا القسم',
+                                  style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 16,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         );
                       }
 
-                    
-                      if (productsState is ProductsLoaded) {
-                        final products = productsState.products
-                            .where(
-                              (product) =>
-                                  product.category.trim().toLowerCase() ==
-                                  category.trim().toLowerCase(),
-                            )
-                            .toList();
+                      // PRODUCTS
 
-                        // لا توجد منتجات في القسم
-                        if (products.isEmpty) {
-                          return const Center(
-                            child: Text(
-                              'لا توجد منتجات في هذا القسم',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 16,
-                              ),
-                            ),
-                          );
-                        }
-
-                        return ListView.separated(
-                          physics: const ClampingScrollPhysics(),
+                      return RefreshIndicator(
+                        color: AppColors.primaryGreen,
+                        onRefresh: () {
+                          return context
+                              .read<ProductsCubit>()
+                              .refreshProducts();
+                        },
+                        child: ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
                           itemCount: products.length,
                           separatorBuilder: (_, __) =>
                               const SizedBox(height: 14),
                           itemBuilder: (context, index) {
                             final product = products[index];
 
-                            return BlocBuilder<CartCubit, CartState>(
-                              builder: (context, cartState) {
-                                final double quantity = cartState is CartUpdated
-                                    ? cartState.quantities[product.id] ?? 0.0
-                                    : 0.0;
-
-                                return ProductCard(
-                                  key: ValueKey(product.id),
-                                  product: product,
-                                  quantity: quantity,
-
-                                  onIncrease: () {
-                                    context.read<CartCubit>().increase(product);
-                                  },
-
-                            
-                                  onDecrease: () {
-                                    context.read<CartCubit>().decrease(
-                                      product.id,
-                                    );
-                                  },
-                                );
-                              },
+                            return _ProductItem(
+                              key: ValueKey(product.id),
+                              product: product,
                             );
                           },
-                        );
-                      }
-
-                      return const SizedBox.shrink();
+                        ),
+                      );
                     },
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-             
+                // CART BUTTON
                 BlocBuilder<CartCubit, CartState>(
                   builder: (context, state) {
                     final int itemCount = state is CartUpdated
@@ -211,7 +227,7 @@ class ProductCategoryScreen extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          'عرض سلتي ($itemCount )',
+                          'عرض سلتي ($itemCount)',
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -226,6 +242,80 @@ class ProductCategoryScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+
+  // ERROR WIDGET
+
+
+  Widget _buildError(BuildContext context, String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, size: 45, color: Colors.red),
+
+            const SizedBox(height: 12),
+
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textPrimary),
+            ),
+
+            const SizedBox(height: 12),
+
+            ElevatedButton.icon(
+              onPressed: () {
+                context.read<ProductsCubit>().refreshProducts();
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('إعادة المحاولة'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+// PRODUCT ITEM
+
+
+class _ProductItem extends StatelessWidget {
+  final Product product;
+
+  const _ProductItem({super.key, required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<CartCubit, CartState, double>(
+      selector: (state) {
+        if (state is CartUpdated) {
+          return state.quantities[product.id] ?? 0.0;
+        }
+
+        return 0.0;
+      },
+      builder: (context, quantity) {
+        return ProductCard(
+          key: ValueKey(product.id),
+          product: product,
+          quantity: quantity,
+
+          onIncrease: () {
+            context.read<CartCubit>().increase(product);
+          },
+
+          onDecrease: () {
+            context.read<CartCubit>().decrease(product.id);
+          },
+        );
+      },
     );
   }
 }

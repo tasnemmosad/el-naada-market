@@ -53,6 +53,33 @@ class OrdersCubit extends Cubit<OrdersState> {
     }
   }
 
+
+Future<bool> updateOrderItems({
+  required int orderId,
+  required List<Map<String, dynamic>> items,
+}) async {
+  emit(OrdersLoading());
+
+  try {
+    await remoteDataSource.updateOrderItems(
+      orderId: orderId,
+      items: items,
+    );
+
+    final updatedOrder =
+        await remoteDataSource.getOrderDetails(orderId);
+
+    emit(OrderDetailsLoaded(updatedOrder));
+
+    return true;
+  } catch (error) {
+    emit(OrdersError(_getErrorMessage(error)));
+
+    return false;
+  }
+}
+
+
   String _getErrorMessage(Object error) {
     if (error is DioException) {
       final data = error.response?.data;
@@ -74,4 +101,5 @@ class OrdersCubit extends Cubit<OrdersState> {
   void reset() {
     emit(OrdersInitial());
   }
+  
 }

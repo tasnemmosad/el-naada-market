@@ -1,4 +1,3 @@
-
 import 'package:el_nada_market/features/orders/presentation/manager/orders_cubit.dart';
 import 'package:el_nada_market/features/orders/presentation/manager/orders_state.dart';
 import 'package:flutter/material.dart';
@@ -35,10 +34,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   String _formatNumber(double value) {
-    return value.toStringAsFixed(2).replaceAll(
-          RegExp(r'\.?0+$'),
-          '',
-        );
+    return value.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
   }
 
   Future<void> _submitOrder() async {
@@ -107,11 +103,7 @@ class _CartScreenState extends State<CartScreen> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.check_circle,
-                    color: Colors.green,
-                    size: 65,
-                  ),
+                  const Icon(Icons.check_circle, color: Colors.green, size: 65),
                   const SizedBox(height: 16),
                   Text(
                     'رقم الطلب: $orderId',
@@ -152,9 +144,7 @@ class _CartScreenState extends State<CartScreen> {
     } catch (error) {
       if (!mounted) return;
 
-      _showMessage(
-        error.toString().replaceFirst('Exception: ', ''),
-      );
+      _showMessage(error.toString().replaceFirst('Exception: ', ''));
     } finally {
       if (mounted) {
         setState(() {
@@ -166,10 +156,7 @@ class _CartScreenState extends State<CartScreen> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -189,10 +176,7 @@ class _CartScreenState extends State<CartScreen> {
             if (state is CartInitial ||
                 (state is CartUpdated && state.products.isEmpty)) {
               return const Center(
-                child: Text(
-                  'السلة فارغة',
-                  style: TextStyle(fontSize: 18),
-                ),
+                child: Text('السلة فارغة', style: TextStyle(fontSize: 18)),
               );
             }
 
@@ -201,10 +185,7 @@ class _CartScreenState extends State<CartScreen> {
             }
 
             return Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -216,10 +197,7 @@ class _CartScreenState extends State<CartScreen> {
                           : () {
                               Navigator.pop(context);
                             },
-                      icon: const Icon(
-                        Icons.arrow_forward,
-                        size: 18,
-                      ),
+                      icon: const Icon(Icons.arrow_forward, size: 18),
                       label: const Text('أضف المزيد'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textPrimary,
@@ -240,13 +218,10 @@ class _CartScreenState extends State<CartScreen> {
                   Text(
                     'سلتي',
                     textAlign: TextAlign.right,
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineLarge
-                        ?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
 
                   const SizedBox(height: 16),
@@ -254,16 +229,13 @@ class _CartScreenState extends State<CartScreen> {
                   Expanded(
                     child: ListView.separated(
                       itemCount: state.products.length,
-                      separatorBuilder: (_, __) =>
-                          const SizedBox(height: 12),
+                      separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         final product = state.products[index];
 
-                        final quantity =
-                            state.quantities[product.id] ?? 0.0;
+                        final quantity = state.quantities[product.id] ?? 0.0;
 
-                        final itemTotal =
-                            product.unitPrice * quantity;
+                        final itemTotal = product.unitPrice * quantity;
 
                         return Container(
                           padding: const EdgeInsets.symmetric(
@@ -292,8 +264,7 @@ class _CartScreenState extends State<CartScreen> {
                               Expanded(
                                 flex: 3,
                                 child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     _quantityButton(
                                       icon: Icons.remove,
@@ -308,8 +279,7 @@ class _CartScreenState extends State<CartScreen> {
 
                                     Flexible(
                                       child: Padding(
-                                        padding:
-                                            const EdgeInsets.symmetric(
+                                        padding: const EdgeInsets.symmetric(
                                           horizontal: 7,
                                         ),
                                         child: Text(
@@ -485,16 +455,12 @@ class _CartScreenState extends State<CartScreen> {
                     width: double.infinity,
                     height: 64,
                     child: ElevatedButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : _submitOrder,
+                      onPressed: _isSubmitting ? null : _submitOrder,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryGreen,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor:
-                            AppColors.primaryGreen.withValues(
-                          alpha: 0.5,
-                        ),
+                        disabledBackgroundColor: AppColors.primaryGreen
+                            .withValues(alpha: 0.5),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
@@ -541,12 +507,8 @@ class _CartScreenState extends State<CartScreen> {
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.zero,
           foregroundColor: AppColors.primaryGreen,
-          side: const BorderSide(
-            color: AppColors.primaryGreen,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          side: const BorderSide(color: AppColors.primaryGreen),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Icon(icon, size: 18),
       ),
@@ -564,18 +526,14 @@ class _CartScreenState extends State<CartScreen> {
     return SizedBox(
       height: 55,
       child: OutlinedButton(
-        onPressed: _isSubmitting
-            ? null
-            : () => onSelected(value),
+        onPressed: _isSubmitting ? null : () => onSelected(value),
         style: OutlinedButton.styleFrom(
           backgroundColor: isSelected
               ? AppColors.primaryGreen.withValues(alpha: 0.10)
               : AppColors.surface,
           foregroundColor: AppColors.textPrimary,
           side: BorderSide(
-            color: isSelected
-                ? AppColors.primaryGreen
-                : AppColors.border,
+            color: isSelected ? AppColors.primaryGreen : AppColors.border,
             width: isSelected ? 2 : 1.5,
           ),
           shape: RoundedRectangleBorder(
@@ -584,10 +542,7 @@ class _CartScreenState extends State<CartScreen> {
         ),
         child: Text(
           title,
-          style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
         ),
       ),
     );

@@ -9,9 +9,26 @@ import 'package:el_nada_market/features/auth/domain/usecases/register_with_passw
 import 'package:el_nada_market/features/auth/presentation/manager/password_auth_cubit.dart';
 import 'package:el_nada_market/features/cart/data/data_sources/cart_remote_data_source.dart';
 import 'package:el_nada_market/features/cart/manager/cart_cubit.dart';
+import 'package:el_nada_market/features/employee/data/data_sources/employee_remote_data_source.dart';
+import 'package:el_nada_market/features/employee/data/repos/employee_repository_impl.dart';
+import 'package:el_nada_market/features/employee/domain/repos/employee_repository.dart';
+import 'package:el_nada_market/features/employee/domain/usecases/get_employee_order_details.dart';
+import 'package:el_nada_market/features/employee/domain/usecases/get_employee_orders.dart';
+import 'package:el_nada_market/features/employee/domain/usecases/get_order_details.dart';
+import 'package:el_nada_market/features/employee/domain/usecases/update_order_items.dart';
+import 'package:el_nada_market/features/employee/domain/usecases/update_order_status.dart';
+import 'package:el_nada_market/features/employee/presentation/manager/employee_cubit.dart';
 import 'package:el_nada_market/features/orders/data/data_sources/orders_remote_data_source.dart';
 import 'package:el_nada_market/features/orders/presentation/manager/orders_cubit.dart';
 import 'package:el_nada_market/features/products/data/data_sources/products_remote_data_source.dart';
+import 'package:el_nada_market/features/products/data/repos/products_repository_impl.dart';
+import 'package:el_nada_market/features/products/domian/repos/products_repository.dart';
+import 'package:el_nada_market/features/products/domian/usecases/add_product.dart';
+import 'package:el_nada_market/features/products/domian/usecases/add_product_price.dart';
+import 'package:el_nada_market/features/products/domian/usecases/get_all_products.dart';
+import 'package:el_nada_market/features/products/domian/usecases/get_products.dart';
+import 'package:el_nada_market/features/products/domian/usecases/update_product.dart';
+import 'package:el_nada_market/features/products/domian/usecases/upload_product_image.dart';
 import 'package:el_nada_market/features/products/presentation/manager/products_cubit.dart';
 import 'package:el_nada_market/features/profile/data/data_sources/profile_remote_datasource.dart';
 import 'package:el_nada_market/features/profile/data/repos/profile_repo_impl.dart';
@@ -70,6 +87,9 @@ sl.registerLazySingleton<CartRemoteDataSource>(
 sl.registerLazySingleton<OrdersRemoteDataSource>(
   () => OrdersRemoteDataSource(sl<Dio>()),
 );
+sl.registerLazySingleton<EmployeeRemoteDataSource>(
+  () => EmployeeRemoteDataSource(sl<Dio>()),
+);
   //Repos
   sl.registerLazySingleton<PasswordAuthRepo>(
     () => PasswordAuthRepoImpl(
@@ -81,6 +101,17 @@ sl.registerLazySingleton<OrdersRemoteDataSource>(
     remoteDatasource: sl<ProfileRemoteDatasource>(),
   ),
 );
+sl.registerLazySingleton<ProductsRepository>(
+  () => ProductsRepositoryImpl(
+    remoteDataSource: sl<ProductsRemoteDataSource>(),
+  ),
+);
+sl.registerLazySingleton<EmployeeRepository>(
+  () => EmployeeRepositoryImpl(
+    sl<EmployeeRemoteDataSource>(),
+  ),
+);
+
   //UseCases
   sl.registerLazySingleton<LoginWithPasswordUsecase>(
     () => LoginWithPasswordUsecase(repo: sl<PasswordAuthRepo>()),
@@ -102,6 +133,59 @@ sl.registerLazySingleton<UpdateProfileUsecase>(
     repo: sl<ProfileRepo>(),
   ),
 );
+sl.registerLazySingleton<GetProductsUseCase>(
+  () => GetProductsUseCase(
+    sl<ProductsRepository>(),
+  ),
+);
+
+sl.registerLazySingleton<GetAllProductsUseCase>(
+  () => GetAllProductsUseCase(
+    sl<ProductsRepository>(),
+  ),
+);
+
+sl.registerLazySingleton<AddProductUseCase>(
+  () => AddProductUseCase(
+    sl<ProductsRepository>(),
+  ),
+);
+
+sl.registerLazySingleton<AddProductPriceUseCase>(
+  () => AddProductPriceUseCase(
+    sl<ProductsRepository>(),
+  ),
+);
+
+sl.registerLazySingleton<UploadProductImageUseCase>(
+  () => UploadProductImageUseCase(
+    sl<ProductsRepository>(),
+  ),
+);
+
+sl.registerLazySingleton<UpdateProductUseCase>(
+  () => UpdateProductUseCase(
+    sl<ProductsRepository>(),
+  ),
+);
+sl.registerLazySingleton<GetEmployeeOrders>(
+  () => GetEmployeeOrders(sl<EmployeeRepository>()),
+);
+
+sl.registerLazySingleton<GetOrderDetails>(
+  () => GetOrderDetails(sl<EmployeeRepository>()),
+);
+sl.registerLazySingleton(
+  () => GetEmployeeOrderDetails(sl<EmployeeRepository>()),
+);
+
+sl.registerLazySingleton<UpdateOrderItems>(
+  () => UpdateOrderItems(sl<EmployeeRepository>()),
+);
+
+sl.registerLazySingleton<UpdateOrderStatus>(
+  () => UpdateOrderStatus(sl<EmployeeRepository>()),
+);
   //Cubits
 sl.registerFactory<PasswordAuthCubit>(
   () => PasswordAuthCubit(
@@ -116,13 +200,29 @@ sl.registerFactory<ProfileCubit>(
     updateProfileUsecase: sl<UpdateProfileUsecase>(),
   ),
 );
-  sl.registerFactory<ProductsCubit>(
-  () => ProductsCubit(sl<ProductsRemoteDataSource>()),
+sl.registerFactory<ProductsCubit>(
+  () => ProductsCubit(
+    getProductsUseCase: sl<GetProductsUseCase>(),
+    getAllProductsUseCase: sl<GetAllProductsUseCase>(),
+    addProductUseCase: sl<AddProductUseCase>(),
+    addProductPriceUseCase: sl<AddProductPriceUseCase>(),
+    uploadProductImageUseCase:
+        sl<UploadProductImageUseCase>(),
+    updateProductUseCase: sl<UpdateProductUseCase>(),
+  ),
 );
 sl.registerLazySingleton<CartCubit>(
   () => CartCubit(sl<CartRemoteDataSource>()),
 );
 sl.registerFactory<OrdersCubit>(
   () => OrdersCubit(sl<OrdersRemoteDataSource>()),
+);
+sl.registerFactory(
+  () => EmployeeCubit(
+    getEmployeeOrders: sl<GetEmployeeOrders>(),
+    getEmployeeOrderDetails: sl<GetEmployeeOrderDetails>(),
+    updateOrderItemsUseCase: sl<UpdateOrderItems>(),
+    updateOrderStatusUseCase: sl<UpdateOrderStatus>(),
+  ),
 );
 }

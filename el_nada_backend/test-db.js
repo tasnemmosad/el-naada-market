@@ -1,21 +1,4 @@
 
-// require('dotenv').config();
-
-// const db = require('./config/database');
-
-// async function testConnection() {
-//   try {
-//     const [rows] = await db.query('SELECT DATABASE() AS dbName');
-
-//     console.log('MySQL connected successfully!');
-//     console.log('Database:', rows[0].dbName);
-//   } catch (error) {
-//     console.error('MySQL connection failed:', error.message);
-//   } finally {
-//     await db.end();
-//   }
-// }
-
 // testConnection();
  require ('dotenv').config();
  const db = require ('./config/database');

@@ -1,6 +1,4 @@
-
 import 'package:dio/dio.dart';
-
 
 class CartRemoteDataSource {
   final Dio dio;
@@ -21,45 +19,37 @@ class CartRemoteDataSource {
         .toList();
   }
 
-
   Future<void> updateQuantity({
     required int productId,
     required double quantity,
   }) async {
     await dio.post(
       '/basket',
-      data: {
-        'product_id': productId,
-        'quantity': quantity,
-      },
+      data: {'product_id': productId, 'quantity': quantity},
     );
   }
-
 
   Future<void> removeProduct(int productId) async {
     await dio.delete('/basket/$productId');
   }
 
-
   Future<void> clearBasket() async {
     await dio.delete('/basket');
   }
+
   Future<Map<String, dynamic>> createOrder({
-  required String deliveryType,
-  required String paymentMethod,
-}) async {
-  final response = await dio.post(
-    '/orders',
-    data: {
-      'delivery_type': deliveryType,
-      'payment_method': paymentMethod,
-    },
-  );
+    required String deliveryType,
+    required String paymentMethod,
+  }) async {
+    final response = await dio.post(
+      '/orders',
+      data: {'delivery_type': deliveryType, 'payment_method': paymentMethod},
+    );
 
-  if (response.data is! Map) {
-    throw const FormatException('Invalid order response');
+    if (response.data is! Map) {
+      throw const FormatException('Invalid order response');
+    }
+
+    return Map<String, dynamic>.from(response.data);
   }
-
-  return Map<String, dynamic>.from(response.data);
-}
 }

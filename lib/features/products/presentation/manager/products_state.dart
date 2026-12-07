@@ -1,20 +1,36 @@
+import 'package:el_nada_market/features/products/domian/entities/product.dart';
 
-part of 'products_cubit.dart';
+abstract class ProductsState {
+  const ProductsState();
+}
 
-abstract class ProductsState {}
+class ProductsInitial extends ProductsState {
+  const ProductsInitial();
+}
 
-class ProductsInitial extends ProductsState {}
+class ProductsLoading extends ProductsState {
+  const ProductsLoading();
+}
 
-class ProductsLoading extends ProductsState {}
+class ProductsActionLoading extends ProductsState {
+  const ProductsActionLoading();
+}
 
 class ProductsLoaded extends ProductsState {
-  final List<ProductModel> products;
+  final List<Product> products;
 
-  ProductsLoaded(this.products);
+  const ProductsLoaded(this.products);
+}
+
+class ProductsActionSuccess extends ProductsState {
+  final String message;
+  final List<Product> products;
+
+  const ProductsActionSuccess({required this.message, required this.products});
 }
 
 class ProductsError extends ProductsState {
   final String message;
 
-  ProductsError(this.message);
+  const ProductsError(this.message);
 }
